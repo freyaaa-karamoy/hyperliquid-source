@@ -186,8 +186,13 @@ def error_wrap(mem, out, value, env):
     cleanup = getattr(env, "cleanup", None)
     if not callable(wrap) or not callable(cleanup):
         raise ValueError("env must supply callable wrap/cleanup")
+    # Build (and so validate) the descriptor before the landing
+    # pad's try: a malformed `out` spelling refused inside the
+    # try ran cleanup -- the value's full destructor -- even
+    # though the wrap call the pad covers never happened.
+    descriptor = build_descriptor(out, value)
     try:
-        result = wrap(DESCRIPTOR_ID, build_descriptor(out, value))
+        result = wrap(DESCRIPTOR_ID, descriptor)
     except Exception:
         cleanup(value)
         raise
