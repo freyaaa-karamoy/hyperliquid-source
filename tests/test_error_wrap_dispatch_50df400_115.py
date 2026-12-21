@@ -214,6 +214,20 @@ def main():
         else:
             check(False, label + " refused")
         check(env.events == [], label + " runs no callee")
+    # A malformed `out` is refused before the wrap call, so the
+    # landing pad's cleanup (the value's destructor) must not
+    # run for a wrap call that never happened.
+    for bad_out in (True, 1.0, "out"):
+        mem = bytearray(MEM_SIZE)
+        wr64(mem, VALUE, 0)
+        env = Env(0)
+        try:
+            error_wrap(mem, bad_out, VALUE, env)
+        except ValueError:
+            check(True, "malformed out refused")
+        else:
+            check(False, "malformed out refused")
+        check(env.events == [], "malformed out runs no callee")
     for bad_result in (True, 1.0, "result", None):
         mem = bytearray(MEM_SIZE)
         wr64(mem, VALUE, SIGN)
