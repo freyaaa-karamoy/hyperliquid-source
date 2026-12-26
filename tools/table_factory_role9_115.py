@@ -471,8 +471,11 @@ def copy_factory(src):
             and not isinstance(cache_shared, SharedPtr):
         raise ValueError("src cache_shared must be a SharedPtr or None")
     dst = BlockBasedTableFactory()
+    # The destination's +0x58 is a copy of the source
+    # shared_ptr: addref it instead of aliasing the source's
+    # SharedPtr object (whose release would reset both slots).
     dst.cache_shared = None if cache_shared is None else (
-        0 if _is_null_qword(cache_shared) else cache_shared)
+        0 if _is_null_qword(cache_shared) else cache_shared.copy())
     dst.role_map = role_map.clone()
     value = dst.role_map.at(ROLE)
     if _is_null_qword(dst.cache_shared) or dst.cache_shared.is_null():
