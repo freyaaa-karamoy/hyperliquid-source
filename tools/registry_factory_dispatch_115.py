@@ -398,9 +398,11 @@ class ObjectRegistry:
 def encryption_library():
     """The 'encryption' ObjectLibrary as registered by 0x5ff88c0."""
     lib = ObjectLibrary("encryption")
-    lib.entries[TYPE_BLOCK_CIPHER] = [
+    lib.entries[TYPE_ENCRYPTION_PROVIDER] = [
         FactoryEntry("CTR", [("://test", 2)], 0x5FF6D60, 0x5FEFA50),
         FactoryEntry("1://test", [], 0x5FF6A00, 0x5FEFA80),
+    ]
+    lib.entries[TYPE_BLOCK_CIPHER] = [
         FactoryEntry("ROT13", [(":", 3)], 0x5FF7120, 0x5FEFAB0),
     ]
     return lib
