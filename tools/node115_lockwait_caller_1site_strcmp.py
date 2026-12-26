@@ -89,6 +89,16 @@ def sections(node):
         if end < 0:
             raise ValueError("unterminated section name in .shstrtab")
         name = node[str_off + name_off:end].decode()
+        # Section identity is the type, not the name alone (the
+        # name table above is already type-checked, and elf_index
+        # refuses a NOTE section answering for .eh_frame): a
+        # SHT_NOBITS .text occupies no file bytes, so reading its
+        # offset as code attests bytes the image does not contain,
+        # and a non-SHT_RELA .rela.dyn is not a relocation table.
+        _identity = {".text": 1, ".eh_frame": 1, ".rela.dyn": 4}.get(name)
+        if _identity is not None and vals[1] != _identity:
+            raise ValueError(
+                "section %r type is not its identity" % name)
         out[name] = vals
     return out
 
