@@ -359,7 +359,20 @@ def sections(node):
             raise ValueError("unterminated section name in .shstrtab")
         return node[strtab_off + n:end].decode()
 
-    return {secname(s[0]): s for s in secs}
+    out = {}
+    for s in secs:
+        name = secname(s[0])
+        # Section identity is the type, not the name alone (elf_index
+        # refuses a NOTE section answering for .eh_frame): a
+        # SHT_NOBITS .text occupies no file bytes, so reading its
+        # offset as code attests bytes the image does not contain,
+        # and a non-SHT_RELA .rela.dyn is not a relocation table.
+        _identity = {".text": 1, ".eh_frame": 1, ".rela.dyn": 4}.get(name)
+        if _identity is not None and s[1] != _identity:
+            raise ValueError(
+                "section %r type is not its identity" % name)
+        out[name] = s
+    return out
 
 
 def dst_reg(line):
