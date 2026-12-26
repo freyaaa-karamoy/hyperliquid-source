@@ -279,9 +279,12 @@ class Status:
     msg1 + ": " + msg2 when the second string is non-empty."""
 
     def __init__(self, code=0, subcode=0, msg=None, severity=0):
-        self.code = code
-        self.subcode = subcode
-        self.severity = severity
+        # code/subcode/severity are the u8 fields at +0x00/
+        # +0x01/+0x02: an integer spelling wraps to that byte,
+        # so a 256 code is the ok byte is_ok() already tests.
+        self.code = code & 0xFF if type(code) is int else code
+        self.subcode = subcode & 0xFF if type(subcode) is int else subcode
+        self.severity = severity & 0xFF if type(severity) is int else severity
         self.msg = msg
 
     @classmethod
