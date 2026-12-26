@@ -439,8 +439,18 @@ class HashTable:
         # Rebuild the bucket heads (predecessor pointers) for the
         # new chain; the binary stores the predecessor node per
         # bucket, which the model keeps as bucket -> first node.
-        bucket = self._bucket_of(key)
-        self.buckets[bucket] = node
+        # Rebuild every bucket head from the chain: a rehash
+        # replaced the bucket array, so heads for buckets other
+        # than the new key's were lost (left None) even though
+        # their nodes are still in the chain. The head of a
+        # bucket is its first node in chain order.
+        self.buckets = [None] * self.bucket_count
+        node = self.before_begin
+        while node is not None:
+            bucket = self._bucket_of(node["key"])
+            if self.buckets[bucket] is None:
+                self.buckets[bucket] = node
+            node = node["next"]
         self.count += 1
         return True
 
