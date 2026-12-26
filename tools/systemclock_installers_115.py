@@ -208,9 +208,15 @@ class OptionsVector:
         # heap string record.
         if type(name) is not str:
             raise ValueError("record name must be an exact str")
+        # A std::string length is its byte length: the SSO
+        # limit applies to the UTF-8 bytes, not code points.
+        try:
+            byte_len = len(name.encode("utf-8"))
+        except UnicodeEncodeError:
+            raise ValueError("record name must be exact UTF-8 text")
         if len(self.records) == self.capacity:
             self.grow()
-        heap = len(name) > self.SSO_LIMIT
+        heap = byte_len > self.SSO_LIMIT
         self.records.append({"name": name, "ptr1": ptr1, "ptr2": ptr2,
                              "heap": heap})
         return self.records[-1]
