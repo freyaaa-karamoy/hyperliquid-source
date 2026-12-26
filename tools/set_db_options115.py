@@ -288,9 +288,12 @@ class Status:
     __slots__ = ("code", "subcode", "severity", "state")
 
     def __init__(self, code=0, subcode=0, severity=0, state=None):
-        self.code = code
-        self.subcode = subcode
-        self.severity = severity
+        # code/subcode/severity are u8 fields (+0x0/+0x1/+0x2):
+        # an integer spelling wraps to the byte the ctor writes,
+        # so 256 is the kOk byte, not an unknown code past 255.
+        self.code = code & 0xFF if type(code) is int else code
+        self.subcode = subcode & 0xFF if type(subcode) is int else subcode
+        self.severity = severity & 0xFF if type(severity) is int else severity
         self.state = state  # None, or a message string
 
     @classmethod
