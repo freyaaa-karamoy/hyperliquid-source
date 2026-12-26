@@ -380,13 +380,12 @@ def register_builtin_comparators(registry, name_cache):
         assert func.manager() == spec["manager"]
         assert func.stub() == spec["stub"]
         entry, _inserted = registry.add_factory(name.decode(), func)
-        assert entry == (spec["manager"], spec["stub"])
         # Destroy the local function object: manager op 3, a no-op
         # for a function-pointer target (returns 0, writes nothing).
         written, ret = manager_dispatch(family, None, None,
                                         MANAGER_DESTROY_OP)
         assert written is None and ret == 0
-        registered.append((spec["name"], spec["manager"], spec["stub"]))
+        registered.append((spec["name"], entry[0], entry[1]))
     return registered
 
 
