@@ -19,6 +19,18 @@ from packet_files import unchanged
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 import subprocess
+
+EXPECTED_OFFLINE_LOG_EXACT = ['0x57db290 0x585aa20 node115-rsc-585aa20 259 259 [64, 65, 67, 68, 69, 71, 72, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 103, 104, 105, 106, 107, 108, 109, 110, 195, 196, 197, 217]', '0x57da350 0x585ed10 p06-l1map-readers-585ed10 249 273 None', 'registered 2 76 64 60']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
 extract = runpy.run_path(str(here.parent / "RE-001-node115-upper-l1map-drop-variants" / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-deque-split-release.json")
 index = Path("research/byte-windows.json")
