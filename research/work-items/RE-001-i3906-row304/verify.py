@@ -19,6 +19,18 @@ from packet_files import unchanged
 
 here = Path(__file__).resolve().parent.relative_to(Path.cwd())
 import subprocess
+
+EXPECTED_OFFLINE_LOG_EXACT = ['0x2ded080 sites 4 deque 0x2501c10 tree 0x2481cc0 312-byte control [173, 280]', '0x2df37a0 sites 4 deque 0x24fd190 tree 0x247fd40 312-byte control [173, 280]', 'registered 2 600 548 544']
+
+def offline_log_exact_mismatch(lines):
+    return None if list(lines) == EXPECTED_OFFLINE_LOG_EXACT else 'offline.log'
+
+from pathlib import Path as _ExactPath
+import json as _exact_json
+_exact_dir = _ExactPath(__file__).resolve().parent
+if offline_log_exact_mismatch(open(_exact_dir / 'offline.log').read().splitlines()):
+    raise AssertionError('offline.log exact mismatch')
+
 extract = runpy.run_path(str(here.parent / "RE-001-node115-upper-l1map-drop-variants" / "build.py"))["obj_functions"]
 shard = Path("research/byte-windows/foundation-row304.json")
 index = Path("research/byte-windows.json")
